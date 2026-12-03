@@ -15,8 +15,8 @@ object BTTWebViewTracker {
     @JvmStatic
     public fun onLoadResource(view: WebView?, url: String?) {
         try {
-            if (view == null || url == null) return
-            val fileName = url.split("/").lastOrNull { segment -> segment.isNotEmpty() }
+            if (view == null || url.isNullOrBlank()) return
+            val fileName = url.substringBefore("?").substringBefore("#").substringAfterLast("/")
             if (fileName != "btt.js") return
 
             addWebView(view)
