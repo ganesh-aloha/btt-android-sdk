@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
  * total - these cases pin that down and then grade the resulting beacon.
  *
  * The beacon ships frame health as two fields only: [Constants.RESPONSIVENESS_GRADE], a single
- * 0-98 badness score the SDK computes itself via [ResponsivenessGrade], and
+ * 0-100 badness score the SDK computes itself via [ResponsivenessGrade], and
  * [Constants.RESPONSIVENESS_META], the whole [JankMetrics] snapshot as a JSON string. The old
  * per-screen ratio fields (`hitchTimePercent`, `hangTimePercent`, ...) are gone, and with them the
  * old three-column Good/Bad/Worst table the portal derived from them - so time on screen no longer
@@ -32,8 +32,7 @@ import org.robolectric.RobolectricTestRunner
  * | Bad   | 30 - 70             |
  * | Worst | > 70                |
  *
- * Neither signal alone can exceed 90, and only jank *and* hangs compounding get past 70, so a
- * single bad dimension now tops out in Bad where the old table would have called it Worst.
+ * Like iOS, the grade is truncated rather than rounded, and any badness above 0 grades at least 1.
  */
 @RunWith(RobolectricTestRunner::class)
 class JankHitchHangGradeTest {
@@ -176,14 +175,15 @@ class JankHitchHangGradeTest {
         registry.frame(isJank = true, overrunMs = 20)
         val secondVisit = registry.onScreenHidden(SCREEN)!!
 
-        // hitch severity 2.0 (the 300ms bin) compounding with a 3000ms hang's 70.15
-        assertEquals(72, beacon(firstVisit).grade())
+        // hitch severity 2.0 (the 300ms bin) compounding with a 3000ms hang's 70.15 = 71.5, truncated
+        assertEquals(71, beacon(firstVisit).grade())
         assertEquals(Grade.WORST, bandOf(beacon(firstVisit)))
         assertEquals(200L, firstVisit.totalJankDurationMs)
 
         assertEquals(20L, secondVisit.totalJankDurationMs)
         assertEquals(0L, secondVisit.hangFrameCount)
-        assertEquals(0, beacon(secondVisit).grade())
+        // one tiny hitch (severity 0.25) never reads as a perfect 0
+        assertEquals(1, beacon(secondVisit).grade())
         assertEquals(Grade.GOOD, bandOf(beacon(secondVisit)))
     }
 
@@ -198,7 +198,7 @@ class JankHitchHangGradeTest {
         val shortVisit = beacon(metrics, screenTimeMs = 20_000)
         val longVisit = beacon(metrics, screenTimeMs = 60_000)
 
-        assertEquals(2, shortVisit.grade()) // 3 * 0.25 + 0.75 of severity
+        assertEquals(1, shortVisit.grade()) // 3 * 0.25 + 0.75 = 1.5 of severity, truncated
         assertEquals(shortVisit.grade(), longVisit.grade())
         assertEquals(
             shortVisit.getString(Constants.RESPONSIVENESS_META),
@@ -307,12 +307,12 @@ class JankHitchHangGradeTest {
     // region Worst
 
     @Test
-    fun `severe hitches alone reach Worst and cap at 90`() {
+    fun `severe hitches alone reach Worst on the compressed 70-1000 ramp`() {
         val json = beaconFor(Window(hitchesMs = List(30) { 700L }))
 
-        // the meta keeps the raw severity even though the grade caps
+        // the meta keeps the raw severity; the grade ramps it: 70 + 35/930 * 30 = 71.1
         assertEquals(105.0, json.meta().getDouble("hitchesSeverity"), 0.0) // 30 * 3.5
-        assertEquals(90, json.grade())
+        assertEquals(71, json.grade())
         assertEquals(Grade.WORST, bandOf(json))
     }
 
@@ -327,8 +327,8 @@ class JankHitchHangGradeTest {
 
         assertEquals(35, hitchesOnly.grade())  // severity 35, no hangs
         assertEquals(70, hangsOnly.grade())    // 5 hangs is the count ramp's "bad" anchor
-        // 70 + (1 - 35/100) * 35 * (70/100)
-        assertEquals(86, both.grade())
+        // 70 + (1 - 35/100) * 35 * (70/100) = 85.9, truncated
+        assertEquals(85, both.grade())
         assertTrue(both.grade() > hitchesOnly.grade() && both.grade() > hangsOnly.grade())
         assertEquals(Grade.WORST, bandOf(both))
         assertEquals(Grade.BAD, bandOf(hitchesOnly))
@@ -351,7 +351,7 @@ class JankHitchHangGradeTest {
         assertEquals(Grade.BAD, bandOf(threeSeconds))
 
         assertEquals(60_000L, aMinute.meta().getLong("longestHang"))
-        assertEquals(88, aMinute.grade())
+        assertEquals(87, aMinute.grade())
         assertEquals(Grade.WORST, bandOf(aMinute))
     }
 
@@ -374,8 +374,8 @@ class JankHitchHangGradeTest {
         // two mild hitches, severity 0.5
         assertEquals(1, beacon(listMetrics).grade())
         assertEquals(Grade.GOOD, bandOf(beacon(listMetrics)))
-        // severity 35 compounding with 5 hangs
-        assertEquals(86, beacon(detailMetrics).grade())
+        // severity 35 compounding with 5 hangs = 85.9, truncated
+        assertEquals(85, beacon(detailMetrics).grade())
         assertEquals(Grade.WORST, bandOf(beacon(detailMetrics)))
     }
 

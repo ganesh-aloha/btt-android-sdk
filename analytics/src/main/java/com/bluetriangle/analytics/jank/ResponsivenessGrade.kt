@@ -2,7 +2,6 @@ package com.bluetriangle.analytics.jank
 
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
  * Scores a screen's frame health as a single **badness** number, 0 (smooth) to 100 (worst), from its
@@ -15,19 +14,18 @@ import kotlin.math.roundToInt
  */
 internal object ResponsivenessGrade {
 
-    /** Neither jank nor hangs can reach a full 100 alone - see [grade]. */
-    private const val SINGLE_SIGNAL_CAP = 90f
-
     /**
      * The screen's overall badness, 0 (best) to 100 (worst).
      *
-     * Because both inputs are capped at [SINGLE_SIGNAL_CAP], the reachable maximum is 98 - a screen
-     * that is maximally bad on jank *and* hangs. 99 and 100 are unreachable by construction.
+     * Rounded the same way as iOS's `ResponsivenessGradeCalculator`: the fractional badness is
+     * truncated, and any badness above 0 is reported as at least 1, so a screen with even one tiny
+     * hitch never reads as a perfect 0. Either signal can reach 100 on its own.
      */
     fun grade(jankSeverity: Double, hangCount: Long, longestHangMs: Long): Int {
         val jank = jankScore(jankSeverity)
         val hang = hangScore(hangCount, longestHangMs)
-        return combine(jank, hang).roundToInt().coerceIn(0, 100)
+        val badness = combine(jank, hang).coerceIn(0f, 100f)
+        return if (badness > 0f) max(1, badness.toInt()) else 0
     }
 
     /**
@@ -63,23 +61,22 @@ internal object ResponsivenessGrade {
     }
 
     /**
-     * Scored straight off [JankMetrics.jankSeverity] - the jank-duration histogram's weighted total,
-     * where longer-hitch bins weigh more - so it needs no ramp of its own. Capped so jank alone can
-     * never read as a full 100; only [combine] escalating jank *and* hangs together gets near it.
+     * Ramps [JankMetrics.jankSeverity] - the jank-duration histogram's weighted total, where
+     * longer-hitch bins weigh more - on the 30 / 70 / 1000 curve, like iOS: severity up to 70 passes
+     * through unchanged, and 70..1000 is compressed into the last 30 points.
      */
-    private fun jankScore(jankSeverity: Double): Float = min(jankSeverity.toFloat(), SINGLE_SIGNAL_CAP)
+    private fun jankScore(jankSeverity: Double): Float =
+        severity(jankSeverity.toFloat(), good = 30f, bad = 70f, cap = 1000f)
 
     /**
      * Worst-of the two hang signals, so a screen is graded on whichever is more damning: a handful
      * of hangs at all, or one very long one. They do not compound with each other - [combine] is
      * only used between jank and hangs.
-     *
-     * Capped for the same reason as [jankScore].
      */
     private fun hangScore(hangCount: Long, longestHangMs: Long): Float {
         val countScore = severity(hangCount.toFloat(), good = 2f, bad = 5f, cap = 100f)
         val durationScore =
             severity(longestHangMs.toFloat(), good = 1500f, bad = 2500f, cap = 100_000f)
-        return min(max(countScore, durationScore), SINGLE_SIGNAL_CAP)
+        return max(countScore, durationScore) // severity() already tops out at 100
     }
 }
