@@ -10,6 +10,7 @@
 - Crash and ANR stack traces are sent with their symbol type.
 - Memory warning message now reads "App using more than 80% of the available limit of".
 - Launch time timers set the traffic segment to `LaunchTime`, matching iOS.
+- Responsiveness grade now matches iOS; some Android screens previously shown as Poor because of hitches alone may now show as Needs Improvement.
 
 # Blue Triangle 2.20.0, October 30 2026
 ### New Features
