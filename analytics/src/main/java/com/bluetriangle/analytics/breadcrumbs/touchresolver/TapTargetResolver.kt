@@ -15,6 +15,9 @@ object TapTargetResolver {
 
     private val composeTapTargetDetector = ComposeTapTargetDetector()
 
+    // Set once the Compose classes turn out to be missing: React Native apps exclude them.
+    private var isComposeMissing = false
+
     fun resolve(activity: Activity, x: Float, y: Float): TapTarget? {
         val decorView = activity.window?.decorView as? ViewGroup ?: return null
 
@@ -58,6 +61,7 @@ object TapTargetResolver {
     }
 
     private fun findComposeTarget(view: View, x: Float, y: Float): TapTarget? {
+        if (isComposeMissing) return null
         try {
             if(view is Owner) {
                 return view.findComposeTarget(x, y)
@@ -66,12 +70,21 @@ object TapTargetResolver {
             // We are using internal classes from Compose framework above to track composables automatically.
             // In case the internal classes/fields change, it would throw an exception.
             // The below method is a fallback mechanism which allows us to track elements who are marked by bttTrackAction modifier
-            Tracker.instance?.configuration?.logger?.error("Couldn't track composable: ${e.message}: ${e.stackTraceToString()}")
-            BttComposeRegistry.hitTest(x, y)?.let {
-                return TapTarget.ComposeTarget(it.name, x, y)
-            }
+            return findRegisteredComposeTarget(x, y, e)
         }
         return null
+    }
+
+    private fun findRegisteredComposeTarget(x: Float, y: Float, cause: Throwable): TapTarget? {
+        return try {
+            val node = BttComposeRegistry.hitTest(x, y)
+            Tracker.instance?.configuration?.logger?.error("Couldn't track composable: ${cause.message}: ${cause.stackTraceToString()}")
+            node?.let { TapTarget.ComposeTarget(it.name, x, y) }
+        } catch (e: NoClassDefFoundError) {
+            // Not caught, this crashes the app on the first tap
+            isComposeMissing = true
+            null
+        }
     }
 
     private fun Owner.findComposeTarget(x: Float, y: Float): TapTarget? {
