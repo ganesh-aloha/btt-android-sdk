@@ -58,6 +58,23 @@ class BTTScreenTracker(private val pageName: String, private val screenType: Scr
         ), true)
     }
 
+    /**
+     * The view left composition. Same as [onViewEnded], except while the Activity is being
+     * recreated for a configuration change: then the recreated screen continues the view.
+     */
+    internal fun onViewDisposed() {
+        if(isConsumed) {
+            logConsumedError()
+            return
+        }
+        isConsumed = true
+        Tracker.instance?.screenTrackMonitor?.onViewDisposed(Screen(
+            id,
+            pageName,
+            screenType
+        ), true)
+    }
+
     private fun logConsumedError() {
         Tracker.instance?.configuration?.logger?.error("This object is supposed to be used only once for the lifecycle of a view")
     }

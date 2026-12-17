@@ -64,7 +64,12 @@ internal class BTTTimerGroupManager(var groupIdleTime: Int) {
      * The submitted group timer of the group the given screen timer belongs to
      */
     fun groupTimerOf(timer: Timer): Timer? {
-        return activeGroups.lastOrNull { it.contains(timer) }?.timer
+        return groupOf(timer)?.timer
+    }
+
+    /** The active group the given screen timer belongs to */
+    fun groupOf(timer: Timer): BTTTimerGroup? {
+        return activeGroups.lastOrNull { it.contains(timer) }
     }
 
     fun setGroupName(groupName: String) {

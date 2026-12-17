@@ -301,6 +301,12 @@ class Timer : Parcelable {
     internal var onEnded: () -> Unit = {}
 
     /**
+     * Session this timer is sent under, instead of the current one. Set for a screen view held in
+     * the background past the end of its session (SDK-364).
+     */
+    internal var sessionIdOverride: String? = null
+
+    /**
      * End this timer.
      *
      * @return this timer.

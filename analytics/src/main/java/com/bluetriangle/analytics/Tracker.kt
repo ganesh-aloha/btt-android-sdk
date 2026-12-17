@@ -64,6 +64,11 @@ import com.bluetriangle.analytics.performancemonitor.monitors.MemoryWarningRepor
 import com.bluetriangle.analytics.screenTracking.ActivityLifecycleTracker
 import com.bluetriangle.analytics.screenTracking.BTTScreenLifecycleTracker
 import com.bluetriangle.analytics.screenTracking.FragmentLifecycleTracker
+import com.bluetriangle.analytics.screenTracking.HeldScreenStore
+import com.bluetriangle.analytics.caching.classifier.CacheType
+import com.bluetriangle.analytics.jank.JankMetrics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.bluetriangle.analytics.sessionmanager.DisabledModeSessionManager
 import com.bluetriangle.analytics.sessionmanager.ISessionManager
 import com.bluetriangle.analytics.sessionmanager.SessionData
@@ -133,6 +138,12 @@ class Tracker private constructor(
     internal var screenTrackMonitor: BTTScreenLifecycleTracker? = null
         @Synchronized set
 
+    /** Ready-to-send copies of screen views held while the app is in the background (SDK-364). */
+    internal var heldScreenStore: HeldScreenStore? = null
+
+    internal val currentSessionId: String?
+        get() = runCatching { sessionManager.sessionData.sessionId }.getOrNull()
+
     private var activityLifecycleTracker: ActivityLifecycleTracker? = null
         @Synchronized set
 
@@ -179,6 +190,7 @@ class Tracker private constructor(
     init {
         this.context = WeakReference(application.applicationContext)
         this.configuration = configuration
+        this.heldScreenStore = runCatching { HeldScreenStore(application.applicationContext) }.getOrNull()
         this.deviceInfoProvider = DeviceInfoProvider
         this.anrReporter = ANRReporter(deviceInfoProvider)
         this.appLaunchReporter = AppLaunchReporter(
@@ -448,8 +460,11 @@ class Tracker private constructor(
             sessionManager.sessionData.ignoreScreens
         ).also {
             val fragmentLifecycleTracker = FragmentLifecycleTracker(it)
+            val inForeground = runCatching {
+                ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            }.getOrDefault(false)
             activityLifecycleTracker = ActivityLifecycleTracker(
-                configuration, it, fragmentLifecycleTracker
+                configuration, it, fragmentLifecycleTracker, inForeground
             )
             (context.get()?.applicationContext as? Application)?.registerActivityLifecycleCallbacks(
                 activityLifecycleTracker
@@ -630,7 +645,8 @@ class Tracker private constructor(
         applyGlobalFields(timer)
         loadCustomVariables(timer)
         timer.nativeAppProperties.add(deviceInfoProvider.getDeviceInfo())
-        val sessionId = sessionManager.sessionData.sessionId
+        // A screen view held in the background past the session's end is sent in its own session
+        val sessionId = timer.sessionIdOverride ?: sessionManager.sessionData.sessionId
         timer.setField(FIELD_SESSION_ID, sessionId)
         PurchaseDeduplicator.deduplicate(timer, sessionId)
         return TimerRunnable(configuration, timer, shouldSendCapturedRequests)
@@ -745,6 +761,58 @@ class Tracker private constructor(
      */
     fun submitPayload(payload: Payload) {
         trackerExecutor.submit(PayloadRunnable(configuration, payload))
+    }
+
+    /**
+     * Builds the beacon a held screen [timer] would send right now, without changing the timer.
+     * Saved by [HeldScreenStore] so the view still gets sent if the process dies in the background.
+     */
+    internal fun buildHeldTimerPayload(timer: Timer, jankMetrics: JankMetrics?): Payload? {
+        return runCatching {
+            val fields = HashMap(timer.getFields())
+            synchronized(globalFields) {
+                globalFields.forEach { (key, value) -> if (!fields.containsKey(key)) fields[key] = value }
+            }
+            synchronized(customVariables) {
+                if (customVariables.isNotEmpty()) {
+                    val extended = JSONObject(customVariables as Map<*, *>).toString()
+                    if (extended.length <= Constants.EXTENDED_CUSTOM_VARIABLE_MAX_PAYLOAD) {
+                        fields[Timer.FIELD_EXTENDED_CUSTOM_VARIABLES] = extended
+                    }
+                }
+            }
+            // A group timer has no disappear time of its own
+            val pausedAt = timer.nativeAppProperties.disappearTime.takeIf { it > 0 } ?: System.currentTimeMillis()
+            fields[Timer.FIELD_PAGE_TIME] = timer.pageTimeCalculator().toString()
+            if (!fields.containsKey(Timer.FIELD_ORDER_TIME)) {
+                fields[Timer.FIELD_ORDER_TIME] = pausedAt.toString()
+            }
+            fields[Timer.FIELD_WCD] = if (configuration.shouldSampleNetwork) "1" else "0"
+            fields[FIELD_SESSION_ID] = sessionManager.sessionData.sessionId
+
+            val nativeApp = timer.nativeAppProperties.copy()
+            nativeApp.add(deviceInfoProvider.getDeviceInfo())
+            jankMetrics?.let { nativeApp.jankMetrics = it }
+
+            val data = JSONObject(fields as Map<*, *>)
+            data.put(Timer.FIELD_NATIVE_APP, nativeApp.toJSONObject())
+            Payload(
+                url = configuration.trackerUrl,
+                data = data.toString(),
+                type = CacheType.Analytics,
+                createdAt = System.currentTimeMillis()
+            )
+        }.onFailure {
+            configuration.logger?.error("Unable to save held screen view: ${it.message}")
+        }.getOrNull()
+    }
+
+    /** Sends held screen views left behind by a process that died in the background. */
+    private fun submitOrphanedHeldScreens() {
+        heldScreenStore?.takeAll()?.forEach {
+            configuration.logger?.debug("Sending screen view held when the app was last closed")
+            submitPayload(it)
+        }
     }
 
     /**
@@ -1765,6 +1833,7 @@ class Tracker private constructor(
             if (configurationRepository.get().enableAllTracking) {
                 initializeSessionManager(application, configuration, defaultConfig)
                 instance = Tracker(application, configuration)
+                instance?.submitOrphanedHeldScreens()
             } else {
                 deInitializeSessionManager()
                 configuration.logger?.debug("enableAllTracking is false, no need to initialize SDK")

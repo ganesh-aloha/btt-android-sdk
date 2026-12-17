@@ -1,3 +1,14 @@
+# Unreleased
+### Bug Fixes and New Improvements
+- Automatic screen tracking no longer counts the same screen again when the app returns to the front (SDK-364). A pause no longer ends the screen view:
+  - Opening another screen or closing the current one still sends its view, with the time the screen lost focus as its disappear time.
+  - A permission prompt or split-screen focus change continues the same view.
+  - When the app goes to the background, the current screen's view is held. Returning to the same screen continues it, and time spent in the background is left out of its full time. Returning to a different screen sends the held view.
+  - A held view (or, with grouping on, the group it belongs to) is saved so it is still sent on the next launch if the app is closed while in the background. A held view is sent in its original session if the session expired.
+  - A rotation or other configuration change (dark mode, locale, window resize) continues the same view in the recreated Activity, fragments and Compose screens, instead of sending it and starting a new one.
+  - With grouping on, a group's full time leaves out time spent in the background, like each screen's.
+  - iOS still sends on background and restarts on return, so Android and iOS now count a screen that resumes from the background differently.
+
 # Blue Triangle 2.20.1 Latest, December 02 2026
 ### New Features
 - Purchase de-duplication: when an order number that was already sent in the current session is submitted again within 1 hour, its Cart Value is moved to Page Value so the same purchase is not counted twice.

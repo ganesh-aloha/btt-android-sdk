@@ -3,6 +3,7 @@ package com.bluetriangle.analytics.screenTracking.grouping
 import android.os.Handler
 import android.os.Looper
 import com.bluetriangle.analytics.Constants.TIMER_MIN_PGTM
+import com.bluetriangle.analytics.Payload
 import com.bluetriangle.analytics.Timer
 import com.bluetriangle.analytics.Tracker
 import com.bluetriangle.analytics.model.Screen
@@ -58,6 +59,40 @@ internal class BTTTimerGroup(
         get() = groupTimer
 
     fun contains(timer: Timer): Boolean = timers.any { it.second == timer }
+
+    /** Points a screen timer at its recreated screen (new instance id, same timer). */
+    fun replaceScreen(timer: Timer, screen: Screen) {
+        val index = timers.indexOfFirst { it.second == timer }
+        if (index >= 0) timers[index] = screen to timer
+    }
+
+    /** Key of this group's saved copy in [com.bluetriangle.analytics.screenTracking.HeldScreenStore]. */
+    val snapshotKey: String = "group#${System.identityHashCode(this)}"
+
+    /**
+     * SDK-364: the group beacon as it would be sent right now, without sending it. Saved while a
+     * screen of this group is held in the background, so the group is still sent if the process
+     * dies before the app comes back. Child views (GroupChildRunnable) are not included.
+     */
+    fun buildSnapshot(tracker: Tracker): Payload? {
+        if (isSubmitted || timers.isEmpty()) return null
+        timers.forEach { timer ->
+            tracker.jankFrameMonitor?.getScreenMetrics(timer.first.toString())?.let { metrics ->
+                timer.second.setJankReportFields(metrics)
+            }
+        }
+        applyGroupName()
+        generateGroupProperties(tracker)
+        return tracker.buildHeldTimerPayload(groupTimer, null)
+    }
+
+    private fun applyGroupName() {
+        if (manualGroupName == null && groupName == null)
+            groupNameSource = GroupNameSource.LastChildName
+
+        val groupPageName = (manualGroupName ?: (groupName ?: namingStrategy.getName(timers.map { it.second })))
+        groupTimer.setPageName(groupPageName)
+    }
 
     private var groupName: String? = null
 
@@ -164,14 +199,12 @@ internal class BTTTimerGroup(
             }
         }
 
-        if (manualGroupName == null && groupName == null)
-            groupNameSource = GroupNameSource.LastChildName
-
-        val groupPageName = (manualGroupName ?: (groupName ?: namingStrategy.getName(timers.map { it.second })))
-        groupTimer.setPageName(groupPageName)
+        applyGroupName()
 
         generateGroupProperties(tracker)
         groupTimer.submit()
+        // Sent for real: a saved copy from a hold is no longer needed
+        tracker.heldScreenStore?.remove(snapshotKey)
         logger?.debug("Group Submitted.. ${this.hashCode()}")
         if(tracker.configuration.shouldSampleNetwork) {
             tracker.trackerExecutor.submit(
@@ -220,7 +253,15 @@ internal class BTTTimerGroup(
             loadTime.coerceAtLeast(TIMER_MIN_PGTM)
         }
         groupTimer.nativeAppProperties.loadTime = loadTime
-        groupTimer.nativeAppProperties.fullTime = disappearTm - loadStartTime
+        // Each screen's fullTime already leaves out the time it was held in the background
+        // (SDK-364); leave the same time out of the group. Screens of a group are backgrounded
+        // together, so the longest one covers it.
+        val backgroundTm = timers.maxOfOrNull {
+            val props = it.second.nativeAppProperties
+            val span = props.disappearTime - props.loadStartTime
+            (span - (props.fullTime ?: span)).coerceAtLeast(0L)
+        } ?: 0L
+        groupTimer.nativeAppProperties.fullTime = disappearTm - loadStartTime - backgroundTm
         groupTimer.nativeAppProperties.grouped = true
         groupTimer.nativeAppProperties.groupingCause = groupingCause.name
         groupTimer.nativeAppProperties.groupNameSource = groupNameSource.name
@@ -257,6 +298,7 @@ internal class BTTTimerGroup(
     }
 
     fun flush() {
+        Tracker.instance?.heldScreenStore?.remove(snapshotKey)
         timers.forEach {
             it.second.onEnded = {}
         }

@@ -73,11 +73,12 @@ internal class FragmentLifecycleTracker(val screenTrackMonitor: ScreenLifecycleT
 
     override fun onFragmentPaused(fragmentManager: FragmentManager, fragment: Fragment) {
         logEvent("onFragmentPaused", fragment)
-        screenTrackMonitor.onViewEnded(fragment.screen, automated = true)
+        screenTrackMonitor.onViewPaused(fragment.screen, automated = true)
     }
 
     override fun onFragmentStopped(fragmentManager: FragmentManager, fragment: Fragment) {
         logEvent("onFragmentStopped", fragment)
+        screenTrackMonitor.onViewStopped(fragment.screen, isFinishing = fragment.isClosing(), automated = true)
     }
 
     override fun onFragmentSaveInstanceState(
@@ -94,7 +95,11 @@ internal class FragmentLifecycleTracker(val screenTrackMonitor: ScreenLifecycleT
 
     override fun onFragmentDestroyed(fragmentManager: FragmentManager, fragment: Fragment) {
         logEvent("onFragmentDestroyed", fragment)
+        screenTrackMonitor.onViewDestroyed(fragment.screen, isFinishing = fragment.isClosing(), automated = true)
     }
+
+    /** Removed from its container, or its Activity is finishing: it won't come back. */
+    private fun Fragment.isClosing(): Boolean = isRemoving || activity?.isFinishing == true
 
     override fun onFragmentDetached(fragmentManager: FragmentManager, fragment: Fragment) {
         logEvent("onFragmentDetached", fragment)

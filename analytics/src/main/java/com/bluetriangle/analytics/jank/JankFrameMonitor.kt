@@ -91,6 +91,12 @@ internal class JankFrameMonitor(
         return screenAccumulators.recordJSHang(screen, durationNanos)
     }
 
+    /** Keeps a recreated screen's frames, counted so far under its old key, under its new key. */
+    fun renameScreen(oldKey: String, newKey: String) {
+        if (!isActive) return
+        screenAccumulators.renameScreen(oldKey, newKey)
+    }
+
     fun getScreenMetrics(screenKey: String): JankMetrics? {
         if (!isActive) return null
         return screenAccumulators.getScreenMetrics(screenKey)

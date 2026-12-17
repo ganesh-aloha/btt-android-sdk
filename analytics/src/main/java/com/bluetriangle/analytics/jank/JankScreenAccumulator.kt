@@ -53,6 +53,15 @@ internal class JankScreenAccumulator {
         }
     }
 
+    /** Moves a screen's frames to a new key, for a screen recreated with a new instance id. */
+    fun renameScreen(oldKey: String, newKey: String) {
+        synchronized(lock) {
+            if (oldKey == newKey) return
+            visibleScreens.remove(oldKey)?.let { visibleScreens[newKey] = it }
+            accumulators.remove(oldKey)?.let { accumulators[newKey] = it }
+        }
+    }
+
     fun getScreenMetrics(screenKey: String): JankMetrics? {
         synchronized(lock) {
             return accumulators[screenKey]?.snapshot()

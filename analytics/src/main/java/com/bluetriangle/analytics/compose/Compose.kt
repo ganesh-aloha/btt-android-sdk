@@ -11,7 +11,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.Lifecycle.Event.ON_CREATE
+import androidx.lifecycle.Lifecycle.Event.ON_DESTROY
+import androidx.lifecycle.Lifecycle.Event.ON_PAUSE
 import androidx.lifecycle.Lifecycle.Event.ON_RESUME
 import androidx.lifecycle.Lifecycle.Event.ON_START
 import androidx.lifecycle.Lifecycle.Event.ON_STOP
@@ -70,7 +74,9 @@ fun NavHostController.withBttNavigationTracker(): NavHostController {
         this@withBttNavigationTracker.addOnDestinationChangedListener(listener)
 
         onDispose {
-            currentLocationTracker.value?.onViewEnded()
+            // On rotation the NavHost is disposed and recreated: let the recreated destination
+            // continue the view instead of sending it
+            currentLocationTracker.value?.onViewDisposed()
             this@withBttNavigationTracker.removeOnDestinationChangedListener(listener)
         }
     }
@@ -223,13 +229,22 @@ internal class ComposableLifecycleObserver(
         type = ScreenType.Composable
     )
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
         screenTracker?.apply {
             when (event) {
                 ON_CREATE -> onLoadStarted(screen, automated = true)
                 ON_START -> onLoadEnded(screen, automated = true)
                 ON_RESUME -> onViewStarted(screen, automated = true)
-                ON_STOP -> onViewEnded(screen, automated = true)
+                ON_PAUSE -> onViewPaused(screen, automated = true)
+                // ON_STOP is dispatched before the Activity's own stop callback, which is where
+                // the SDK learns that the app went to the background. Decide on the next main
+                // loop pass, once that callback has run: held if backgrounded, otherwise sent.
+                ON_STOP -> mainHandler.post {
+                    onViewStopped(screen, isFinishing = false, automated = true)
+                }
+                ON_DESTROY -> onViewDestroyed(screen, isFinishing = false, automated = true)
                 else -> {}
             }
         }

@@ -13,7 +13,8 @@ import com.bluetriangle.analytics.utility.unregisterFragmentLifecycleCallback
 internal class ActivityLifecycleTracker(
     private val configuration: BlueTriangleConfiguration,
     private val screenTracker: ScreenLifecycleTracker,
-    private val fragmentLifecycleTracker: FragmentLifecycleTracker
+    private val fragmentLifecycleTracker: FragmentLifecycleTracker,
+    initiallyInForeground: Boolean = false
 ):Application.ActivityLifecycleCallbacks {
 
     companion object {
@@ -21,6 +22,13 @@ internal class ActivityLifecycleTracker(
     }
 
     private var activities = arrayListOf<Activity>()
+
+    /**
+     * Started (visible) activities. When it drops to 0 the app went to the background. Counted
+     * here instead of ProcessLifecycleOwner, whose ON_STOP comes ~700 ms late, after the
+     * activity callbacks that need to know.
+     */
+    private var startedActivities = if (initiallyInForeground) 1 else 0
 
     fun unregister() {
         synchronized(activities) {
@@ -74,6 +82,9 @@ internal class ActivityLifecycleTracker(
 
     override fun onActivityStarted(activity: Activity) {
         logEvent("onActivityStarted", activity)
+        if (startedActivities++ == 0) {
+            screenTracker.onAppForegrounded()
+        }
         screenTracker.onLoadEnded(activity.screen, automated = true)
     }
 
@@ -91,11 +102,18 @@ internal class ActivityLifecycleTracker(
 
     override fun onActivityPaused(activity: Activity) {
         logEvent("onActivityPaused", activity)
-        screenTracker.onViewEnded(activity.screen, automated = true)
+        screenTracker.onViewPaused(activity.screen, automated = true)
     }
 
     override fun onActivityStopped(activity: Activity) {
         logEvent("onActivityStopped", activity)
+        startedActivities = (startedActivities - 1).coerceAtLeast(0)
+        if (activity.isChangingConfigurations) {
+            screenTracker.onConfigurationChanging()
+        } else if (startedActivities == 0) {
+            screenTracker.onAppBackgrounded()
+        }
+        screenTracker.onViewStopped(activity.screen, isFinishing = activity.isFinishing, automated = true)
     }
 
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {
@@ -109,6 +127,7 @@ internal class ActivityLifecycleTracker(
         }
         activity.disableTapDetection()
         (activity as? FragmentActivity)?.unregisterFragmentLifecycleCallback(fragmentLifecycleTracker)
+        screenTracker.onViewDestroyed(activity.screen, isFinishing = activity.isFinishing, automated = true)
     }
 
     fun logEvent(event: String, activity: Any) {
