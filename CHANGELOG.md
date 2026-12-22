@@ -1,3 +1,8 @@
+# Unreleased
+### Bug Fixes and New Improvements
+- Session IDs and the global user ID are generated with a cryptographically secure random number generator.
+- Every pull request to `master` now builds the SDK and runs unit tests, Android Lint, detekt and CodeQL (SDK-454).
+
 # Blue Triangle 2.20.1 Latest, December 02 2026
 ### New Features
 - Purchase de-duplication: when an order number that was already sent in the current session is submitted again within 1 hour, its Cart Value is moved to Page Value so the same purchase is not counted twice.

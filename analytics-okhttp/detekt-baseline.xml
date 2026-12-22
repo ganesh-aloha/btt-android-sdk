@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>NewLineAtEndOfFile:BlueTriangleOkHttpEventListener.kt$com.bluetriangle.analytics.okhttp.BlueTriangleOkHttpEventListener.kt</ID>
+    <ID>NewLineAtEndOfFile:BlueTriangleOkHttpEventListenerFactory.kt$com.bluetriangle.analytics.okhttp.BlueTriangleOkHttpEventListenerFactory.kt</ID>
+    <ID>NewLineAtEndOfFile:BlueTriangleOkHttpInterceptor.kt$com.bluetriangle.analytics.okhttp.BlueTriangleOkHttpInterceptor.kt</ID>
+    <ID>NewLineAtEndOfFile:OkHttpUtil.kt$com.bluetriangle.analytics.okhttp.OkHttpUtil.kt</ID>
+    <ID>TooGenericExceptionCaught:BlueTriangleOkHttpEventListener.kt$BlueTriangleOkHttpEventListener$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>
