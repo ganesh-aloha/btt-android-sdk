@@ -1,0 +1,251 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ConstructorParameterNaming:CheckoutEventReporter.kt$CheckoutEventReporter$private var _config: CheckoutConfig</ID>
+    <ID>CyclomaticComplexMethod:CrashTraceParser.kt$CrashTraceParser$private fun parseApplicationExitInfo(prefix: String, rawTraceText: String, symbolType: BTTSymbolType = BTTSymbolType.AndroidNative): AppExitError</ID>
+    <ID>CyclomaticComplexMethod:SessionData.kt$SessionData.Companion$internal fun JSONObject.toSessionData(): SessionData?</ID>
+    <ID>CyclomaticComplexMethod:Tracker.kt$Tracker$@Synchronized internal fun updateSession(sessionData: SessionData)</ID>
+    <ID>EmptyCatchBlock:BreadcrumbsCollector.kt$BreadcrumbsCollector${ }</ID>
+    <ID>EmptyDefaultConstructor:CPUDataAccumulator.kt$CPUDataAccumulator$()</ID>
+    <ID>EmptyDefaultConstructor:MemoryDataAccumulator.kt$MemoryDataAccumulator$()</ID>
+    <ID>EmptyFunctionBlock:ActivityEventHandler.kt$ActivityEventHandler${ }</ID>
+    <ID>EmptyFunctionBlock:DisabledModeSessionManager.kt$DisabledModeSessionManager${ }</ID>
+    <ID>EmptyFunctionBlock:JankFrameMonitor.kt$JankFrameMonitor${}</ID>
+    <ID>EmptyFunctionBlock:MemoryMonitor.kt$MemoryMonitor${ }</ID>
+    <ID>EmptyFunctionBlock:NoOpLogger.kt$NoOpLogger${}</ID>
+    <ID>EnumNaming:BTTNetworkProtocol.kt$BTTNetworkProtocol$_2G : BTTNetworkProtocol</ID>
+    <ID>EnumNaming:BTTNetworkProtocol.kt$BTTNetworkProtocol$_3G : BTTNetworkProtocol</ID>
+    <ID>EnumNaming:BTTNetworkProtocol.kt$BTTNetworkProtocol$_4G : BTTNetworkProtocol</ID>
+    <ID>EnumNaming:BTTNetworkProtocol.kt$BTTNetworkProtocol$_5G : BTTNetworkProtocol</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$audio</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$css</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$csv</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$example</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$font</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$html</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$image</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$javascript</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$json</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$message</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$model</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$multipart</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$other</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$video</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$xml</ID>
+    <ID>EnumNaming:RequestType.kt$RequestType$zip</ID>
+    <ID>GlobalCoroutineUsage:LaunchMonitor.kt$LaunchMonitor$GlobalScope.launch { // Remove if there is a launch event is in the channel that hasn't been processed yet // so as to keep only one LaunchEvent in the channel _launchEvents.tryReceive() _launchEvents.send(LaunchEvent.create(result.type, activityName, startTime)) }</ID>
+    <ID>GlobalCoroutineUsage:LaunchReporter.kt$LaunchReporter$GlobalScope.launch { for (event in launchEventProducer.launchEvents) { // As Reporter is initialized inside the Tracker constructor. // The Tracker instance won't be immediately available in the singleton. // So if we already have some launch event in the channel when the Reporter was initialized, // it immediately tries to report the launch which would not be possible // due to Tracker.instance being null. So we wait till the Tracker.instance has something in it before reporting launch. while (Tracker.instance == null) delay(5) reportLaunch(event) logger?.info("Submitted launch event: ${event.data.type} Launch which took ${event.data.duration} ms") } }</ID>
+    <ID>GlobalCoroutineUsage:Tracker.kt$Tracker.Companion$GlobalScope.launch(Dispatchers.IO) { configurationRepository.getLiveUpdates(notifyCurrent = false).collect { if (it?.enableAllTracking == true) { if (instance == null) { initializeSessionManager( application, configuration, defaultConfig = defaultConfig ) instance = init(application, configuration) } } else { if (instance != null) { instance?.disable() deInitializeSessionManager() instance = null notifyCurrentSessionConfigToCrossPlatformSDK() } } instance?.firstInstallTime?.let { installTime -&gt; if (it?.enableAppInstall == true) { instance?.firstInstallTime = null instance?.appLaunchReporter?.reportAppInstall(installTime) } } } }</ID>
+    <ID>LargeClass:Tracker.kt$Tracker</ID>
+    <ID>LongMethod:Tracker.kt$Tracker$@Synchronized internal fun updateSession(sessionData: SessionData)</ID>
+    <ID>LongParameterList:BTTRemoteConfiguration.kt$BTTRemoteConfiguration$( val networkSampleRate: Double?, val ignoreScreens: List&lt;String&gt;, val enableAllTracking: Boolean, val enableScreenTracking: Boolean, val enableGrouping: Boolean, val groupingIdleTime: Int, val enableGroupingTapDetection: Boolean, val enableNetworkStateTracking: Boolean, val enableCrashTracking: Boolean, val enableANRTracking: Boolean, val enableMemoryWarning: Boolean, val enableLaunchTime: Boolean, val enableWebViewStitching: Boolean, val checkoutConfig: CheckoutConfig, val breadcrumbsConfig: BreadcrumbsConfig, val configKey: String, val enableAppInstall: Boolean, val enableForceRestart: Boolean, val forceRestartDuration: Double, val enableScreenResponsiveness: Boolean, val enableReportFatalAnr: Boolean, val fatalErrorSampleRate: Double?, val nonFatalErrorSampleRate: Double? )</ID>
+    <ID>LongParameterList:BTTSavedRemoteConfiguration.kt$BTTSavedRemoteConfiguration$( networkSampleRate: Double?, ignoreScreens: List&lt;String&gt;, enableAllTracking: Boolean, enableScreenTracking: Boolean, enableGrouping: Boolean, groupingIdleTime: Int, enableGroupingTapDetection: Boolean, enableNetworkStateTracking: Boolean, enableCrashTracking: Boolean, enableANRTracking: Boolean, enableMemoryWarning: Boolean, enableLaunchTime: Boolean, enableWebViewStitching: Boolean, checkoutConfig: CheckoutConfig, breadcrumbsConfig: BreadcrumbsConfig, configKey: String, val savedDate: Long, enableAppInstall: Boolean, enableForceRestart: Boolean, forceRestartDuration: Double, enableScreenResponsiveness: Boolean, enableReportFatalAnr: Boolean, fatalErrorSampleRate: Double?, nonFatalErrorSampleRate: Double? )</ID>
+    <ID>LongParameterList:CapturedRequestCollection.kt$CapturedRequestCollection$( private var siteId: String, private var nStart: String, private var pageName: String, private var pageType: String, private var trafficSegment: String, private var sessionId: String, private var browserVersion: String, private var device: String, private var deviceInfoProvider: IDeviceInfoProvider, capturedRequest: CapturedRequest )</ID>
+    <ID>LongParameterList:CrashRunnable.kt$CrashRunnable$( /** * Tracker configuration */ private val configuration: BlueTriangleConfiguration, /** * This is the crash report */ private val stackTrace: String, /** * This is the epoch when the error happened */ private val timeStamp: String, private val errorType: Tracker.BTErrorType = Tracker.BTErrorType.NativeAppCrash, private val mostRecentTimer: Timer? = null, private val title: String? = null, private val errorCount: Int = 1, private val deviceInfoProvider: IDeviceInfoProvider, private val breadcrumbs: JSONArray? = null, private val source: CrashSource? = null )</ID>
+    <ID>LongParameterList:IConfigListener.kt$SdkConfiguration$( val enableAllTracking: Boolean, val ignoreScreens: List&lt;String&gt;, val enableScreenTracking: Boolean, val networkSampleRateSDK: Double, val enableGrouping: Boolean, val groupingIdleTime: Int, val enableCrashTracking: Boolean, val enableANRTracking: Boolean, val enableMemoryWarning: Boolean, val enableLaunchTime: Boolean, val enableWebViewStitching: Boolean, val enableNetworkStateTracking: Boolean, val enableGroupingTapDetection: Boolean, val configKey: String, val checkoutTrackingEnabled: Boolean, val checkoutClassName: List&lt;String&gt;, val checkoutURL: String, val checkoutAmount: Double, val checkoutCartCount: Int, val checkoutCartCountCheckout: Int, val checkoutOrderNumber: String, val checkoutTimeValue: Int, val ignoreBreadcrumbs: List&lt;String&gt;, val enableBreadcrumbs: Boolean, val enableAppInstall: Boolean, val enableForceRestart: Boolean, val forceRestartDuration: Double, val enableScreenResponsiveness: Boolean, val fatalErrorSampleRate: Double?, val nonFatalErrorSampleRate: Double?, val shouldNetworkCapture: Boolean, val shouldReportFatalErrors: Boolean, val shouldReportNonFatalErrors: Boolean )</ID>
+    <ID>LoopWithTooManyJumpStatements:CrashTraceParser.kt$CrashTraceParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:NetworkChangeListener.kt$NetworkChangeListener$for</ID>
+    <ID>MayBeConst:BlueTriangleConfiguration.kt$BlueTriangleConfiguration.Companion$private val EXPIRATION_IN_MILLIS = 48 * HOUR</ID>
+    <ID>MayBeConst:BlueTriangleConfiguration.kt$BlueTriangleConfiguration.Companion$private val MAX_EXPIRY_DURATION = 240 * HOUR</ID>
+    <ID>MayBeConst:BlueTriangleConfiguration.kt$BlueTriangleConfiguration.Companion$private val MIN_EXPIRY_DURATION = 1 * MIN</ID>
+    <ID>MayBeConst:BlueTriangleConfiguration.kt$BlueTriangleConfiguration.Companion$private val SESSION_EXPIRATION_IN_MILLIS = 30 * MIN</ID>
+    <ID>NewLineAtEndOfFile:ANRRecord.kt$com.bluetriangle.analytics.model.ANRRecord.kt</ID>
+    <ID>NewLineAtEndOfFile:ANRRecordsHolder.kt$com.bluetriangle.analytics.anrwatchdog.ANRRecordsHolder.kt</ID>
+    <ID>NewLineAtEndOfFile:ANRReporter.kt$com.bluetriangle.analytics.anrwatchdog.ANRReporter.kt</ID>
+    <ID>NewLineAtEndOfFile:ANRWarningException.kt$com.bluetriangle.analytics.anrwatchdog.ANRWarningException.kt</ID>
+    <ID>NewLineAtEndOfFile:ActivityLifecycleDispatcher.kt$com.bluetriangle.analytics.lifecycle.ActivityLifecycleDispatcher.kt</ID>
+    <ID>NewLineAtEndOfFile:ActivityLifecycleObserver.kt$com.bluetriangle.analytics.lifecycle.ActivityLifecycleObserver.kt</ID>
+    <ID>NewLineAtEndOfFile:ActivityLifecycleTracker.kt$com.bluetriangle.analytics.screenTracking.ActivityLifecycleTracker.kt</ID>
+    <ID>NewLineAtEndOfFile:AndroidLogger.kt$com.bluetriangle.analytics.AndroidLogger.kt</ID>
+    <ID>NewLineAtEndOfFile:AnrDetector.kt$com.bluetriangle.analytics.anrwatchdog.AnrDetector.kt</ID>
+    <ID>NewLineAtEndOfFile:AnrListener.kt$com.bluetriangle.analytics.anrwatchdog.AnrListener.kt</ID>
+    <ID>NewLineAtEndOfFile:AnrManager.kt$com.bluetriangle.analytics.anrwatchdog.AnrManager.kt</ID>
+    <ID>NewLineAtEndOfFile:AppEventAccumulator.kt$com.bluetriangle.analytics.launchtime.helpers.AppEventAccumulator.kt</ID>
+    <ID>NewLineAtEndOfFile:AppEventConsumer.kt$com.bluetriangle.analytics.eventhub.AppEventConsumer.kt</ID>
+    <ID>NewLineAtEndOfFile:AppEventHub.kt$com.bluetriangle.analytics.eventhub.AppEventHub.kt</ID>
+    <ID>NewLineAtEndOfFile:AppInstallInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.AppInstallInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:AppLifecycleEvent.kt$com.bluetriangle.analytics.launchtime.model.AppLifecycleEvent.kt</ID>
+    <ID>NewLineAtEndOfFile:AppLifecycleInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.AppLifecycleInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:AppUpdateInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.AppUpdateInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTChildView.kt$com.bluetriangle.analytics.screenTracking.grouping.BTTChildView.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTConfigFetchError.kt$com.bluetriangle.analytics.dynamicconfig.reporter.BTTConfigFetchError.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTConfigFetchResult.kt$com.bluetriangle.analytics.dynamicconfig.fetcher.BTTConfigFetchResult.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTConfigUpdateReporter.kt$com.bluetriangle.analytics.dynamicconfig.reporter.BTTConfigUpdateReporter.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTConfigurationFetcher.kt$com.bluetriangle.analytics.dynamicconfig.fetcher.BTTConfigurationFetcher.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTConfigurationRepository.kt$com.bluetriangle.analytics.dynamicconfig.repository.BTTConfigurationRepository.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTConfigurationUpdater.kt$com.bluetriangle.analytics.dynamicconfig.updater.BTTConfigurationUpdater.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTEvent.kt$com.bluetriangle.analytics.event.BTTEvent.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTNetworkProtocol.kt$com.bluetriangle.analytics.networkstate.data.BTTNetworkProtocol.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTRemoteConfiguration.kt$com.bluetriangle.analytics.dynamicconfig.model.BTTRemoteConfiguration.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTSymbolType.kt$com.bluetriangle.analytics.model.BTTSymbolType.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTTimerGroup.kt$com.bluetriangle.analytics.screenTracking.grouping.BTTTimerGroup.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTTimerGroupManager.kt$com.bluetriangle.analytics.screenTracking.grouping.BTTTimerGroupManager.kt</ID>
+    <ID>NewLineAtEndOfFile:BTTWebViewTracker.kt$com.bluetriangle.analytics.BTTWebViewTracker.kt</ID>
+    <ID>NewLineAtEndOfFile:BlueTriangleContentProvider.kt$com.bluetriangle.analytics.BlueTriangleContentProvider.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbEvent.kt$com.bluetriangle.analytics.breadcrumbs.BreadcrumbEvent.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.BreadcrumbInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbsCollector.kt$com.bluetriangle.analytics.breadcrumbs.BreadcrumbsCollector.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbsConfig.kt$com.bluetriangle.analytics.breadcrumbs.config.BreadcrumbsConfig.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbsConfigMapper.kt$com.bluetriangle.analytics.breadcrumbs.config.BreadcrumbsConfigMapper.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbsFeature.kt$com.bluetriangle.analytics.breadcrumbs.config.BreadcrumbsFeature.kt</ID>
+    <ID>NewLineAtEndOfFile:BreadcrumbsManager.kt$com.bluetriangle.analytics.breadcrumbs.BreadcrumbsManager.kt</ID>
+    <ID>NewLineAtEndOfFile:BtCrashHandler.kt$com.bluetriangle.analytics.BtCrashHandler.kt</ID>
+    <ID>NewLineAtEndOfFile:CPUDataAccumulator.kt$com.bluetriangle.analytics.performancemonitor.accumulators.CPUDataAccumulator.kt</ID>
+    <ID>NewLineAtEndOfFile:CapturedRequest.kt$com.bluetriangle.analytics.networkcapture.CapturedRequest.kt</ID>
+    <ID>NewLineAtEndOfFile:CapturedRequestCollection.kt$com.bluetriangle.analytics.networkcapture.CapturedRequestCollection.kt</ID>
+    <ID>NewLineAtEndOfFile:CapturedRequestRunnable.kt$com.bluetriangle.analytics.networkcapture.CapturedRequestRunnable.kt</ID>
+    <ID>NewLineAtEndOfFile:CheckoutConfig.kt$com.bluetriangle.analytics.checkout.config.CheckoutConfig.kt</ID>
+    <ID>NewLineAtEndOfFile:CheckoutConfigMapper.kt$com.bluetriangle.analytics.checkout.config.CheckoutConfigMapper.kt</ID>
+    <ID>NewLineAtEndOfFile:CheckoutEvent.kt$com.bluetriangle.analytics.checkout.event.CheckoutEvent.kt</ID>
+    <ID>NewLineAtEndOfFile:CheckoutEventReporter.kt$com.bluetriangle.analytics.checkout.event.CheckoutEventReporter.kt</ID>
+    <ID>NewLineAtEndOfFile:ClaritySessionConnector.kt$com.bluetriangle.analytics.thirdpartyintegration.ClaritySessionConnector.kt</ID>
+    <ID>NewLineAtEndOfFile:Classifier.kt$com.bluetriangle.analytics.caching.classifier.Classifier.kt</ID>
+    <ID>NewLineAtEndOfFile:ComposeLifecycleDispatcher.kt$com.bluetriangle.analytics.lifecycle.ComposeLifecycleDispatcher.kt</ID>
+    <ID>NewLineAtEndOfFile:ComposeLifecycleObserver.kt$com.bluetriangle.analytics.lifecycle.ComposeLifecycleObserver.kt</ID>
+    <ID>NewLineAtEndOfFile:ComposeTapTargetDetector.kt$com.bluetriangle.analytics.breadcrumbs.touchresolver.ComposeTapTargetDetector.kt</ID>
+    <ID>NewLineAtEndOfFile:ConfigurationHelpers.kt$com.bluetriangle.analytics.utility.ConfigurationHelpers.kt</ID>
+    <ID>NewLineAtEndOfFile:CpuMonitor.kt$com.bluetriangle.analytics.performancemonitor.monitors.CpuMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:CrashTraceParser.kt$com.bluetriangle.analytics.utility.CrashTraceParser.kt</ID>
+    <ID>NewLineAtEndOfFile:CustomCategory.kt$com.bluetriangle.analytics.globalproperties.CustomCategory.kt</ID>
+    <ID>NewLineAtEndOfFile:DebugConfig.kt$com.bluetriangle.analytics.utility.DebugConfig.kt</ID>
+    <ID>NewLineAtEndOfFile:DeviceInfoProvider.kt$com.bluetriangle.analytics.deviceinfo.DeviceInfoProvider.kt</ID>
+    <ID>NewLineAtEndOfFile:ExtensionClassifier.kt$com.bluetriangle.analytics.caching.classifier.ExtensionClassifier.kt</ID>
+    <ID>NewLineAtEndOfFile:ForceRestartTracker.kt$com.bluetriangle.analytics.applaunch.ForceRestartTracker.kt</ID>
+    <ID>NewLineAtEndOfFile:FragmentLifecycleDispatcher.kt$com.bluetriangle.analytics.lifecycle.FragmentLifecycleDispatcher.kt</ID>
+    <ID>NewLineAtEndOfFile:FragmentLifecycleObserver.kt$com.bluetriangle.analytics.lifecycle.FragmentLifecycleObserver.kt</ID>
+    <ID>NewLineAtEndOfFile:FragmentLifecycleTracker.kt$com.bluetriangle.analytics.screenTracking.FragmentLifecycleTracker.kt</ID>
+    <ID>NewLineAtEndOfFile:GlobalProperties.kt$com.bluetriangle.analytics.globalproperties.GlobalProperties.kt</ID>
+    <ID>NewLineAtEndOfFile:GlobalPropertiesMapper.kt$com.bluetriangle.analytics.globalproperties.GlobalPropertiesMapper.kt</ID>
+    <ID>NewLineAtEndOfFile:GlobalPropertiesStore.kt$com.bluetriangle.analytics.globalproperties.GlobalPropertiesStore.kt</ID>
+    <ID>NewLineAtEndOfFile:GroupNamingStrategy.kt$com.bluetriangle.analytics.screenTracking.grouping.GroupNamingStrategy.kt</ID>
+    <ID>NewLineAtEndOfFile:IBTTConfigUpdateReporter.kt$com.bluetriangle.analytics.dynamicconfig.reporter.IBTTConfigUpdateReporter.kt</ID>
+    <ID>NewLineAtEndOfFile:IBTTConfigurationFetcher.kt$com.bluetriangle.analytics.dynamicconfig.fetcher.IBTTConfigurationFetcher.kt</ID>
+    <ID>NewLineAtEndOfFile:IBTTConfigurationRepository.kt$com.bluetriangle.analytics.dynamicconfig.repository.IBTTConfigurationRepository.kt</ID>
+    <ID>NewLineAtEndOfFile:IBTTConfigurationUpdater.kt$com.bluetriangle.analytics.dynamicconfig.updater.IBTTConfigurationUpdater.kt</ID>
+    <ID>NewLineAtEndOfFile:IDeviceInfoProvider.kt$com.bluetriangle.analytics.deviceinfo.IDeviceInfoProvider.kt</ID>
+    <ID>NewLineAtEndOfFile:IScreenTrackCallback.kt$com.bluetriangle.analytics.screenTracking.IScreenTrackCallback.kt</ID>
+    <ID>NewLineAtEndOfFile:ISessionManager.kt$com.bluetriangle.analytics.sessionmanager.ISessionManager.kt</ID>
+    <ID>NewLineAtEndOfFile:InteractionGestureListener.kt$com.bluetriangle.analytics.breadcrumbs.InteractionGestureListener.kt</ID>
+    <ID>NewLineAtEndOfFile:InvalidResponseCode.kt$com.bluetriangle.analytics.dynamicconfig.fetcher.InvalidResponseCode.kt</ID>
+    <ID>NewLineAtEndOfFile:JankFrameAccumulator.kt$com.bluetriangle.analytics.jank.JankFrameAccumulator.kt</ID>
+    <ID>NewLineAtEndOfFile:JankFrameMonitor.kt$com.bluetriangle.analytics.jank.JankFrameMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:JankMetrics.kt$com.bluetriangle.analytics.jank.JankMetrics.kt</ID>
+    <ID>NewLineAtEndOfFile:JsonMappable.kt$com.bluetriangle.analytics.utility.JsonMappable.kt</ID>
+    <ID>NewLineAtEndOfFile:KeyboardEventDispatcher.kt$com.bluetriangle.analytics.lifecycle.KeyboardEventDispatcher.kt</ID>
+    <ID>NewLineAtEndOfFile:KeyboardEventObserver.kt$com.bluetriangle.analytics.lifecycle.KeyboardEventObserver.kt</ID>
+    <ID>NewLineAtEndOfFile:LastTimerNameStrategy.kt$com.bluetriangle.analytics.screenTracking.grouping.LastTimerNameStrategy.kt</ID>
+    <ID>NewLineAtEndOfFile:LaunchData.kt$com.bluetriangle.analytics.launchtime.model.LaunchData.kt</ID>
+    <ID>NewLineAtEndOfFile:LaunchEvent.kt$com.bluetriangle.analytics.launchtime.model.LaunchEvent.kt</ID>
+    <ID>NewLineAtEndOfFile:LaunchEventProducer.kt$com.bluetriangle.analytics.launchtime.LaunchEventProducer.kt</ID>
+    <ID>NewLineAtEndOfFile:LaunchMonitor.kt$com.bluetriangle.analytics.launchtime.LaunchMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:LaunchReporter.kt$com.bluetriangle.analytics.launchtime.LaunchReporter.kt</ID>
+    <ID>NewLineAtEndOfFile:LaunchType.kt$com.bluetriangle.analytics.launchtime.model.LaunchType.kt</ID>
+    <ID>NewLineAtEndOfFile:LogHolder.kt$com.bluetriangle.analytics.launchtime.LogHolder.kt</ID>
+    <ID>NewLineAtEndOfFile:Logger.kt$com.bluetriangle.analytics.Logger.kt</ID>
+    <ID>NewLineAtEndOfFile:MainThreadMonitor.kt$com.bluetriangle.analytics.performancemonitor.monitors.MainThreadMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:MemoryDataAccumulator.kt$com.bluetriangle.analytics.performancemonitor.accumulators.MemoryDataAccumulator.kt</ID>
+    <ID>NewLineAtEndOfFile:MemoryLimitVerifier.kt$com.bluetriangle.analytics.caching.MemoryLimitVerifier.kt</ID>
+    <ID>NewLineAtEndOfFile:MemoryMonitor.kt$com.bluetriangle.analytics.performancemonitor.monitors.MemoryMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:MemoryWarningHolder.kt$com.bluetriangle.analytics.performancemonitor.monitors.MemoryWarningHolder.kt</ID>
+    <ID>NewLineAtEndOfFile:MetricDataAccumulator.kt$com.bluetriangle.analytics.performancemonitor.accumulators.MetricDataAccumulator.kt</ID>
+    <ID>NewLineAtEndOfFile:MetricMonitor.kt$com.bluetriangle.analytics.performancemonitor.monitors.MetricMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkChangeListener.kt$com.bluetriangle.analytics.networkstate.NetworkChangeListener.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkProtocolProvider.kt$com.bluetriangle.analytics.networkstate.networkprotocol.NetworkProtocolProvider.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkProtocolProviderAPI31Impl.kt$com.bluetriangle.analytics.networkstate.networkprotocol.NetworkProtocolProviderAPI31Impl.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkProtocolProviderFactory.kt$com.bluetriangle.analytics.networkstate.networkprotocol.NetworkProtocolProviderFactory.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkProtocolProviderLegacy.kt$com.bluetriangle.analytics.networkstate.networkprotocol.NetworkProtocolProviderLegacy.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkRequestInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.NetworkRequestInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkSliceStats.kt$com.bluetriangle.analytics.networkstate.data.NetworkSliceStats.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkStateInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.NetworkStateInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkStateMonitor.kt$com.bluetriangle.analytics.networkstate.NetworkStateMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkSwitch.kt$com.bluetriangle.analytics.networkstate.data.NetworkSwitch.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkTimelineTracker.kt$com.bluetriangle.analytics.networkstate.NetworkTimelineTracker.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkTransportHandler.kt$com.bluetriangle.analytics.networkstate.NetworkTransportHandler.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkTypeProvider.kt$com.bluetriangle.analytics.networkstate.networkprotocol.NetworkTypeProvider.kt</ID>
+    <ID>NewLineAtEndOfFile:NetworkTypeProviderAPI31Impl.kt$com.bluetriangle.analytics.networkstate.networkprotocol.NetworkTypeProviderAPI31Impl.kt</ID>
+    <ID>NewLineAtEndOfFile:NoOpLogger.kt$com.bluetriangle.analytics.NoOpLogger.kt</ID>
+    <ID>NewLineAtEndOfFile:Payload.kt$com.bluetriangle.analytics.Payload.kt</ID>
+    <ID>NewLineAtEndOfFile:PayloadCache.kt$com.bluetriangle.analytics.PayloadCache.kt</ID>
+    <ID>NewLineAtEndOfFile:PayloadComponent.kt$com.bluetriangle.analytics.caching.provider.PayloadComponent.kt</ID>
+    <ID>NewLineAtEndOfFile:PayloadProvider.kt$com.bluetriangle.analytics.caching.provider.PayloadProvider.kt</ID>
+    <ID>NewLineAtEndOfFile:PayloadProviderImpl.kt$com.bluetriangle.analytics.caching.provider.PayloadProviderImpl.kt</ID>
+    <ID>NewLineAtEndOfFile:PayloadRunnable.kt$com.bluetriangle.analytics.PayloadRunnable.kt</ID>
+    <ID>NewLineAtEndOfFile:PayloadSerializer.kt$com.bluetriangle.analytics.caching.serializer.PayloadSerializer.kt</ID>
+    <ID>NewLineAtEndOfFile:PerformanceListener.kt$com.bluetriangle.analytics.performancemonitor.PerformanceListener.kt</ID>
+    <ID>NewLineAtEndOfFile:PerformanceMetric.kt$com.bluetriangle.analytics.performancemonitor.PerformanceMetric.kt</ID>
+    <ID>NewLineAtEndOfFile:PerformanceMonitor.kt$com.bluetriangle.analytics.PerformanceMonitor.kt</ID>
+    <ID>NewLineAtEndOfFile:PurchaseDeduplicator.kt$com.bluetriangle.analytics.checkout.PurchaseDeduplicator.kt</ID>
+    <ID>NewLineAtEndOfFile:ResponsivenessGrade.kt$com.bluetriangle.analytics.jank.ResponsivenessGrade.kt</ID>
+    <ID>NewLineAtEndOfFile:RunnableAnrDetector.kt$com.bluetriangle.analytics.anrwatchdog.RunnableAnrDetector.kt</ID>
+    <ID>NewLineAtEndOfFile:SDKEventConsumer.kt$com.bluetriangle.analytics.eventhub.sdkeventhub.SDKEventConsumer.kt</ID>
+    <ID>NewLineAtEndOfFile:SDKEventHub.kt$com.bluetriangle.analytics.eventhub.sdkeventhub.SDKEventHub.kt</ID>
+    <ID>NewLineAtEndOfFile:Screen.kt$com.bluetriangle.analytics.model.Screen.kt</ID>
+    <ID>NewLineAtEndOfFile:ScreenLifecycleTracker.kt$com.bluetriangle.analytics.screenTracking.ScreenLifecycleTracker.kt</ID>
+    <ID>NewLineAtEndOfFile:ScreenType.kt$com.bluetriangle.analytics.model.ScreenType.kt</ID>
+    <ID>NewLineAtEndOfFile:Serializer.kt$com.bluetriangle.analytics.caching.serializer.Serializer.kt</ID>
+    <ID>NewLineAtEndOfFile:SessionStore.kt$com.bluetriangle.analytics.sessionmanager.SessionStore.kt</ID>
+    <ID>NewLineAtEndOfFile:SharedPrefsSessionStore.kt$com.bluetriangle.analytics.sessionmanager.SharedPrefsSessionStore.kt</ID>
+    <ID>NewLineAtEndOfFile:SystemEventsInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.SystemEventsInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:TapTargetResolver.kt$com.bluetriangle.analytics.breadcrumbs.touchresolver.TapTargetResolver.kt</ID>
+    <ID>NewLineAtEndOfFile:TimerRunnable.kt$com.bluetriangle.analytics.TimerRunnable.kt</ID>
+    <ID>NewLineAtEndOfFile:TrackerExecutor.kt$com.bluetriangle.analytics.TrackerExecutor.kt</ID>
+    <ID>NewLineAtEndOfFile:UiLifecycleInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.UiLifecycleInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:UiLifecycleRegistry.kt$com.bluetriangle.analytics.lifecycle.UiLifecycleRegistry.kt</ID>
+    <ID>NewLineAtEndOfFile:UserEventInstrumentation.kt$com.bluetriangle.analytics.breadcrumbs.instrumentation.UserEventInstrumentation.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewResolver.kt$com.bluetriangle.analytics.breadcrumbs.touchresolver.ViewResolver.kt</ID>
+    <ID>PrintStackTrace:ANRReporter.kt$ANRReporter$interruptedException</ID>
+    <ID>PrintStackTrace:AppLaunchReporter.kt$AppLaunchReporter$interruptedException</ID>
+    <ID>PrintStackTrace:BTTConfigUpdateReporter.kt$BTTConfigUpdateReporter$interruptedException</ID>
+    <ID>PrintStackTrace:BTTConfigurationFetcher.kt$BTTConfigurationFetcher$e</ID>
+    <ID>PrintStackTrace:BtCrashHandler.kt$BtCrashHandler$interruptedException</ID>
+    <ID>PrintStackTrace:DebugConfig.kt$DebugConfig.Companion$e</ID>
+    <ID>PrintStackTrace:Extensions.kt$e</ID>
+    <ID>PrintStackTrace:MemoryWarningReporter.kt$MemoryWarningReporter$interruptedException</ID>
+    <ID>SwallowedException:BreadcrumbsCollector.kt$BreadcrumbsCollector$e: Exception</ID>
+    <ID>SwallowedException:BttBeaconLogger.kt$BttBeaconLogger$e: Exception</ID>
+    <ID>SwallowedException:ClaritySessionConnector.kt$ClaritySessionConnector$e: Exception</ID>
+    <ID>SwallowedException:TapTargetResolver.kt$TapTargetResolver$e: LinkageError</ID>
+    <ID>SwallowedException:Utils.kt$Utils$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BTTConfigurationFetcher.kt$BTTConfigurationFetcher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BTTConfigurationRepository.kt$BTTConfigurationRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BTTWebViewTracker.kt$BTTWebViewTracker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BlueTriangleContentProvider.kt$BlueTriangleContentProvider$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BreadcrumbsCollector.kt$BreadcrumbsCollector$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BttBeaconLogger.kt$BttBeaconLogger$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CapturedRequestRunnable.kt$CapturedRequestRunnable$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ClaritySessionConnector.kt$ClaritySessionConnector$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Compose.kt$DecomposeHook$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Compose.kt$VoyagerHook$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CrashRunnable.kt$CrashRunnable$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DebugConfig.kt$DebugConfig.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Extensions.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FatalANRTracker.kt$FatalANRTracker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GroupChildRunnable.kt$GroupChildRunnable$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:InteractionGestureListener.kt$InteractionGestureListener$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:JankFrameMonitor.kt$JankFrameMonitor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MetadataReader.kt$MetadataReader$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:PayloadRunnable.kt$PayloadRunnable$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SessionData.kt$SessionData.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TapTargetResolver.kt$TapTargetResolver$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:TimerRunnable.kt$TimerRunnable$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Tracker.kt$Tracker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Utils.kt$Utils$e: Exception</ID>
+    <ID>UnusedParameter:JankFrameAccumulator.kt$JankFrameAccumulator$frameBudgetNanos: Long</ID>
+    <ID>UnusedParameter:JankFrameAccumulator.kt$JankFrameAccumulator$frameDurationNanos: Long</ID>
+    <ID>UnusedParameter:JankScreenAccumulator.kt$JankScreenAccumulator$screen:String</ID>
+    <ID>UnusedParameter:Tracker.kt$Tracker$timer: Timer?</ID>
+    <ID>UnusedPrivateMember:CrashTraceParser.kt$CrashTraceParser$private fun JSONObject.fitToPayloadLimit(): JSONObject</ID>
+    <ID>UnusedPrivateProperty:BTTRemoteConfigurationMapper.kt$BTTRemoteConfigurationMapper$val enableRemoteConfig = remoteConfigJson.getBooleanOrNull(ENABLE_REMOTE_CONFIG) == true</ID>
+    <ID>UnusedPrivateProperty:BlueTriangleConfiguration.kt$BlueTriangleConfiguration.Companion$private const val KB = 1024L</ID>
+    <ID>UnusedPrivateProperty:ComposeTapTargetDetector.kt$private val LayoutNode.isInteractive: Boolean get() { val config = collapsedSemantics ?: return false val role = config.getOrNull(SemanticsProperties.Role) return role == Role.Button || role == Role.Checkbox || role == Role.RadioButton || role == Role.Switch || role == Role.Tab || config.contains(SemanticsActions.OnClick) }</ID>
+    <ID>UnusedPrivateProperty:CrashTraceParser.kt$CrashTraceParser$val resolvedAppId = lines .firstOrNull { it.trim().startsWith("Cmd line:") } ?.substringAfter("Cmd line:") ?.trim() ?: appId</ID>
+    <ID>UnusedPrivateProperty:CrashTraceParser.kt$CrashTraceParser$val versionName = Tracker.instance?.appVersion ?: ""</ID>
+    <ID>UnusedPrivateProperty:MainThreadMonitor.kt$MainThreadMonitor$configuration: BlueTriangleConfiguration</ID>
+    <ID>UnusedPrivateProperty:MemoryLimitVerifier.kt$MemoryLimitVerifier$logger: Logger?</ID>
+    <ID>UnusedPrivateProperty:Timer.kt$Timer$i</ID>
+    <ID>UnusedPrivateProperty:TrackerExecutor.kt$TrackerExecutor$private val configuration: BlueTriangleConfiguration</ID>
+    <ID>VariableNaming:BTTScreenLifecycleTracker.kt$BTTScreenLifecycleTracker$private val TAG = this::class.java.simpleName</ID>
+    <ID>VariableNaming:ScreenLoadTracker.kt$ScreenLoadTracker$// How long to wait after the last draw before declaring idle private val IDLE_TIMEOUT_MS = 100L</ID>
+  </CurrentIssues>
+</SmellBaseline>

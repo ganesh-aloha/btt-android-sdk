@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  schedule:
+    # Weekly lint + detekt run on master (CodeQL has its own schedule in codeql.yml).
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
+
+jobs:
+  build-test:
+    name: Build & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build SDK libraries
+        run: ./gradlew :analytics:assembleDebug :analytics-okhttp:assembleDebug
+
+      - name: Unit tests
+        run: ./gradlew :analytics:testDebugUnitTest :analytics-okhttp:testDebugUnitTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            test-results/
+            test-reports/
+            */build/test-results/
+            */build/reports/tests/
+          if-no-files-found: ignore
+
+  lint:
+    name: Android Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android Lint (security checks are errors)
+        run: ./gradlew :analytics:lintDebug :analytics-okhttp:lintDebug
+
+      - name: Collect Lint SARIF
+        if: always()
+        run: |
+          mkdir -p lint-sarif
+          cp analytics/build/reports/lint-results-debug.sarif lint-sarif/analytics.sarif 2>/dev/null || true
+          cp analytics-okhttp/build/reports/lint-results-debug.sarif lint-sarif/analytics-okhttp.sarif 2>/dev/null || true
+
+      # Fork PRs get a read-only token, so these uploads are best-effort.
+      # One upload per module: code scanning rejects several SARIF runs under the same category.
+      - name: Upload Lint SARIF to code scanning (analytics)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: lint-sarif/analytics.sarif
+          category: android-lint-analytics
+
+      - name: Upload Lint SARIF to code scanning (analytics-okhttp)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: lint-sarif/analytics-okhttp.sarif
+          category: android-lint-analytics-okhttp
+
+      - name: Upload Lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            analytics/build/reports/lint-results-debug.*
+            analytics-okhttp/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+
+  detekt:
+    name: detekt
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: detekt
+        run: ./gradlew detekt
+
+      - name: Collect detekt SARIF
+        if: always()
+        run: |
+          mkdir -p detekt-sarif
+          cp analytics/build/reports/detekt/detekt.sarif detekt-sarif/analytics.sarif 2>/dev/null || true
+          cp analytics-okhttp/build/reports/detekt/detekt.sarif detekt-sarif/analytics-okhttp.sarif 2>/dev/null || true
+
+      # Fork PRs get a read-only token, so these uploads are best-effort.
+      # One upload per module: code scanning rejects several SARIF runs under the same category.
+      - name: Upload detekt SARIF to code scanning (analytics)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: detekt-sarif/analytics.sarif
+          category: detekt-analytics
+
+      - name: Upload detekt SARIF to code scanning (analytics-okhttp)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: detekt-sarif/analytics-okhttp.sarif
+          category: detekt-analytics-okhttp
+
+      - name: Upload detekt reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-reports
+          path: '**/build/reports/detekt/'
+          if-no-files-found: ignore
+
+  demo-app:
+    name: Demo app compiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Not a required check: the demo app needs the NDK/CMake and is not shipped.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble demo app
+        run: ./gradlew :app:assembleDebug

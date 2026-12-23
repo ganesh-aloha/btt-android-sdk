@@ -48,19 +48,22 @@ class SampleRateTest {
 
     @Test
     fun `Test sample rate `() {
+        // 10,000 draws keeps the standard error (~0.005) far below the 0.1 tolerance,
+        // so this no longer fails at random (100 draws was only ~2 standard errors).
+        val iterations = 10_000
         var countMidRangeTrues = 0
-        for (i in 0 until 100) {
+        for (i in 0 until iterations) {
             if (Utils.shouldSample(sampleRateExpectation.sampleRate)) {
                 countMidRangeTrues++
             }
         }
-        val actualSampleRate = countMidRangeTrues / 100.0
+        val actualSampleRate = countMidRangeTrues / iterations.toDouble()
         Assert.assertTrue(
             "Sample rate is not correct, expected: ${sampleRateExpectation.sampleRate}, actual: $actualSampleRate",
             sampleRateExpectation.isInRange(actualSampleRate)
         )
         println("Expected Sample Rate: ${sampleRateExpectation.sampleRate}")
-        println("Actual Capture Rate: $actualSampleRate ($countMidRangeTrues/100)")
+        println("Actual Capture Rate: $actualSampleRate ($countMidRangeTrues/$iterations)")
     }
 
 }

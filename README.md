@@ -1,6 +1,8 @@
 # Blue Triangle Tech Android Analytics SDK
 
 [![jitpack.io build status](https://jitpack.io/v/blue-triangle-tech/btt-android-sdk.svg)](https://jitpack.io/#blue-triangle-tech/btt-android-sdk)
+[![CI](https://github.com/blue-triangle-tech/btt-android-sdk/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/blue-triangle-tech/btt-android-sdk/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/blue-triangle-tech/btt-android-sdk/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/blue-triangle-tech/btt-android-sdk/actions/workflows/codeql.yml)
 
 The Blue Triangle SDK for Android enables application owners to track their users’ experience so they can focus on user experience issues that impact their business outcomes.
 

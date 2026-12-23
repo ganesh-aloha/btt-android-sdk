@@ -69,7 +69,9 @@ internal object Utils {
      * @return random long
      */
     fun generateRandomId(): String {
-        val random = Math.abs(Random().nextLong())
+        // Used for session and global user IDs, so use a CSPRNG (SDK-454). Masking the sign bit
+        // keeps the value non-negative (Math.abs(Long.MIN_VALUE) stays negative).
+        val random = SecureRandom().nextLong() and Long.MAX_VALUE
         return String.format(Locale.ENGLISH, "%019d", random).substring(0, 19)
     }
 
