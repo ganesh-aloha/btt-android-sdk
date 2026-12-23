@@ -205,7 +205,7 @@
     <ID>SwallowedException:BreadcrumbsCollector.kt$BreadcrumbsCollector$e: Exception</ID>
     <ID>SwallowedException:BttBeaconLogger.kt$BttBeaconLogger$e: Exception</ID>
     <ID>SwallowedException:ClaritySessionConnector.kt$ClaritySessionConnector$e: Exception</ID>
-    <ID>SwallowedException:TapTargetResolver.kt$TapTargetResolver$e: NoClassDefFoundError</ID>
+    <ID>SwallowedException:TapTargetResolver.kt$TapTargetResolver$e: LinkageError</ID>
     <ID>SwallowedException:Utils.kt$Utils$e: Exception</ID>
     <ID>TooGenericExceptionCaught:BTTConfigurationFetcher.kt$BTTConfigurationFetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:BTTConfigurationRepository.kt$BTTConfigurationRepository$e: Exception</ID>
@@ -222,6 +222,7 @@
     <ID>TooGenericExceptionCaught:Extensions.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FatalANRTracker.kt$FatalANRTracker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:GroupChildRunnable.kt$GroupChildRunnable$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:InteractionGestureListener.kt$InteractionGestureListener$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:JankFrameMonitor.kt$JankFrameMonitor$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MetadataReader.kt$MetadataReader$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:PayloadRunnable.kt$PayloadRunnable$e: Exception</ID>

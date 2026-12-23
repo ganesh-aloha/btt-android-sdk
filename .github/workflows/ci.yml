@@ -80,14 +80,23 @@ jobs:
           cp analytics/build/reports/lint-results-debug.sarif lint-sarif/analytics.sarif 2>/dev/null || true
           cp analytics-okhttp/build/reports/lint-results-debug.sarif lint-sarif/analytics-okhttp.sarif 2>/dev/null || true
 
-      - name: Upload Lint SARIF to code scanning
-        # Fork PRs get a read-only token, so this upload is best-effort.
+      # Fork PRs get a read-only token, so these uploads are best-effort.
+      # One upload per module: code scanning rejects several SARIF runs under the same category.
+      - name: Upload Lint SARIF to code scanning (analytics)
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
-          sarif_file: lint-sarif
-          category: android-lint
+          sarif_file: lint-sarif/analytics.sarif
+          category: android-lint-analytics
+
+      - name: Upload Lint SARIF to code scanning (analytics-okhttp)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: lint-sarif/analytics-okhttp.sarif
+          category: android-lint-analytics-okhttp
 
       - name: Upload Lint reports
         if: always()
@@ -126,14 +135,23 @@ jobs:
           cp analytics/build/reports/detekt/detekt.sarif detekt-sarif/analytics.sarif 2>/dev/null || true
           cp analytics-okhttp/build/reports/detekt/detekt.sarif detekt-sarif/analytics-okhttp.sarif 2>/dev/null || true
 
-      - name: Upload detekt SARIF to code scanning
-        # Fork PRs get a read-only token, so this upload is best-effort.
+      # Fork PRs get a read-only token, so these uploads are best-effort.
+      # One upload per module: code scanning rejects several SARIF runs under the same category.
+      - name: Upload detekt SARIF to code scanning (analytics)
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
-          sarif_file: detekt-sarif
-          category: detekt
+          sarif_file: detekt-sarif/analytics.sarif
+          category: detekt-analytics
+
+      - name: Upload detekt SARIF to code scanning (analytics-okhttp)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: detekt-sarif/analytics-okhttp.sarif
+          category: detekt-analytics-okhttp
 
       - name: Upload detekt reports
         if: always()

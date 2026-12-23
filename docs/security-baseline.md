@@ -36,7 +36,7 @@ No security-check (`error`-raised) findings exist in the SDK modules, so none ar
 | Rule | Count | Reason |
 |---|---|---|
 | `NewLineAtEndOfFile` | 148 | Formatting only. |
-| `TooGenericExceptionCaught`, `SwallowedException`, `EmptyCatchBlock`, `PrintStackTrace` | 38 | Deliberate in most places: the SDK runs inside customer apps and must never crash them, so broad catches around instrumentation are intended. New occurrences still fail and need a justification. `PrintStackTrace` call sites should move to `configuration.logger` (follow-up). |
+| `TooGenericExceptionCaught`, `SwallowedException`, `EmptyCatchBlock`, `PrintStackTrace` | 39 | Deliberate in most places: the SDK runs inside customer apps and must never crash them, so broad catches around instrumentation are intended (for example the tap handling in `InteractionGestureListener` and `TapTargetResolver`, which runs inside the host app's touch dispatch). New occurrences still fail and need a justification. `PrintStackTrace` call sites should move to `configuration.logger` (follow-up). |
 | `GlobalCoroutineUsage` | 3 | Existing fire-and-forget work; moving to an SDK-owned `CoroutineScope` is a follow-up. |
 | `EnumNaming`, `VariableNaming`, `ConstructorParameterNaming` | 23 | Names are part of the wire format / public API; renaming would break compatibility. |
 | `UnusedPrivateProperty`, `UnusedPrivateMember`, `UnusedParameter`, `MayBeConst`, `EmptyFunctionBlock`, `EmptyDefaultConstructor` | 25 | Code-quality only. |
