@@ -14,7 +14,7 @@ android {
         minSdk 21
         targetSdk 34
         versionCode 6
-        versionName "2.20.0"
+        versionName "2.20.1"
 
         externalNativeBuild {
             cmake {
