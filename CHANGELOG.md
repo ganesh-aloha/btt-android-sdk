@@ -5,6 +5,7 @@
 - Network, fatal error and non-fatal error sampling decisions are exposed in the remote configuration sync to cross-platform SDKs.
 
 ### Bug Fixes and New Improvements
+- Fixed a crash on the first tap after reopening the app when breadcrumbs are enabled and the app doesn't use Jetpack Compose (for example, React Native apps). Errors while recording a tap breadcrumb no longer crash the app.
 - A session no longer expires while the app is in the foreground; expiration is only checked when the app comes back from the background.
 - Renamed the `AccessResourceUsage` error type to `ExcessResourceUsage`, and native app crash events are sent with event type 6.
 - Crash and ANR stack traces are sent with their symbol type.

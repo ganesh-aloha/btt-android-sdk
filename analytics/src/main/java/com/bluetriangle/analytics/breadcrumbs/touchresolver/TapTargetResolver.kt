@@ -15,8 +15,11 @@ object TapTargetResolver {
 
     private val composeTapTargetDetector = ComposeTapTargetDetector()
 
-    // Set once the Compose classes turn out to be missing: React Native apps exclude them.
+    // Set once the Compose classes turn out to be missing (React Native apps exclude them) or incompatible.
     private var isComposeMissing = false
+
+    // The same failure repeats on every tap, so it is logged only the first time.
+    private var isComposeFailureLogged = false
 
     fun resolve(activity: Activity, x: Float, y: Float): TapTarget? {
         val decorView = activity.window?.decorView as? ViewGroup ?: return null
@@ -78,13 +81,23 @@ object TapTargetResolver {
     private fun findRegisteredComposeTarget(x: Float, y: Float, cause: Throwable): TapTarget? {
         return try {
             val node = BttComposeRegistry.hitTest(x, y)
-            Tracker.instance?.configuration?.logger?.error("Couldn't track composable: ${cause.message}: ${cause.stackTraceToString()}")
+            logComposeFailure(cause)
             node?.let { TapTarget.ComposeTarget(it.name, x, y) }
-        } catch (e: NoClassDefFoundError) {
+        } catch (e: LinkageError) {
+            // Compose is missing (NoClassDefFoundError) or its version is incompatible (NoSuchMethodError, ...).
             // Not caught, this crashes the app on the first tap
             isComposeMissing = true
             null
+        } catch (e: Throwable) {
+            logComposeFailure(e)
+            null
         }
+    }
+
+    private fun logComposeFailure(cause: Throwable) {
+        if (isComposeFailureLogged) return
+        isComposeFailureLogged = true
+        Tracker.instance?.configuration?.logger?.error("Couldn't track composable: ${cause.message}: ${cause.stackTraceToString()}")
     }
 
     private fun Owner.findComposeTarget(x: Float, y: Float): TapTarget? {
