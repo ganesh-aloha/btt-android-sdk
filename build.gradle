@@ -2,6 +2,7 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        gradlePluginPortal()
         maven { url = "https://jitpack.io"}
         maven { url = "https://storage.googleapis.com/r8-releases/raw" }
     }
@@ -10,6 +11,8 @@ buildscript {
         classpath 'com.android.tools.build:gradle:7.4.2'
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'
         classpath 'com.android.tools:r8:8.2.42'
+        // 1.23.6 is the last detekt release built against Kotlin 1.9.x (matches the Kotlin version above).
+        classpath 'io.gitlab.arturbosch.detekt:detekt-gradle-plugin:1.23.6'
     }
 }
 
@@ -22,4 +25,91 @@ allprojects {
 
 tasks.register("clean", Delete) {
     delete rootProject.layout.buildDirectory
+}
+
+// ---------------------------------------------------------------------------------------------
+// Static analysis (SDK-454): Android Lint + detekt for the published SDK modules.
+// The demo app (:app) is intentionally excluded: it is not shipped to customers.
+// Existing findings are recorded in each module's lint-baseline.xml / detekt-baseline.xml;
+// see docs/security-baseline.md for the reason behind each baselined security finding.
+// ---------------------------------------------------------------------------------------------
+
+def sdkModules = ['analytics', 'analytics-okhttp']
+
+// Security-relevant Lint checks that must fail the build (abortOnError) when a new issue appears.
+def securityLintChecks = [
+        // TLS / certificate validation
+        'TrustAllX509TrustManager',
+        'BadHostnameVerifier',
+        'AllowAllHostnameVerifier',
+        'SSLCertificateSocketFactoryCreateSocket',
+        'SSLCertificateSocketFactoryGetInsecure',
+        'InsecureBaseConfiguration',
+        'AcceptsUserCertificates',
+        // WebView bridge
+        'SetJavaScriptEnabled',
+        'AddJavascriptInterface',
+        'JavascriptInterface',
+        // Crypto / randomness
+        'SecureRandom',
+        'TrulyRandom',
+        'GetInstance',
+        // File / component exposure
+        'WorldReadableFiles',
+        'WorldWriteableFiles',
+        'ExportedContentProvider',
+        'ExportedReceiver',
+        'ExportedService',
+        'GrantAllUris',
+        'UnsafeProtectedBroadcastReceiver',
+        // Misc
+        'HardcodedDebugMode',
+        'UnsafeDynamicallyLoadedCode',
+        'PackageManagerGetSignatures',
+]
+
+subprojects { project ->
+    if (!(project.name in sdkModules)) return
+
+    project.pluginManager.withPlugin('com.android.library') {
+        project.android {
+            lint {
+                abortOnError true
+                checkDependencies false
+                ignoreTestSources true
+                checkReleaseBuilds false
+                xmlReport true
+                htmlReport true
+                sarifReport true
+                baseline = project.file('lint-baseline.xml')
+                error.addAll(securityLintChecks)
+            }
+        }
+    }
+
+    project.apply plugin: 'io.gitlab.arturbosch.detekt'
+
+    project.detekt {
+        toolVersion = '1.23.6'
+        buildUponDefaultConfig = true
+        parallel = true
+        config.setFrom(rootProject.file('config/detekt/detekt.yml'))
+        baseline = project.file('detekt-baseline.xml')
+        // Analyse shipped code only.
+        source.setFrom('src/main/java', 'src/main/kotlin')
+    }
+
+    project.tasks.withType(io.gitlab.arturbosch.detekt.Detekt).configureEach {
+        jvmTarget = '11'
+        reports {
+            html.required.set(true)
+            xml.required.set(true)
+            sarif.required.set(true)
+            txt.required.set(false)
+            md.required.set(false)
+        }
+    }
+    project.tasks.withType(io.gitlab.arturbosch.detekt.DetektCreateBaselineTask).configureEach {
+        jvmTarget = '11'
+    }
 }

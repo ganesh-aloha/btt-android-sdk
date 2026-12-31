@@ -18,16 +18,13 @@ import io.mockk.spyk
 import io.mockk.verify
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.Mock
-import org.mockito.Mockito.anyBoolean
 import java.lang.ref.WeakReference
 
 class BreadcrumbsManagerTest {
 
-    @Mock
-    private lateinit var mockContext: WeakReference<Context>
+    private val mockContext: WeakReference<Context> = WeakReference(mockk(relaxed = true))
 
-    private var shouldDetectTap: Boolean = anyBoolean()
+    private val shouldDetectTap: Boolean = false
 
     private fun configWith(vararg active: BreadcrumbsFeature): BreadcrumbsConfig {
         val allFeatures = BreadcrumbsFeature.values().toSet()

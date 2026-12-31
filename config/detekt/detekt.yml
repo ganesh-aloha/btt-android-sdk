@@ -1,0 +1,101 @@
+# detekt configuration for the Blue Triangle Android SDK (SDK-454).
+#
+# Applied with `buildUponDefaultConfig = true`, so this file only lists overrides of detekt's
+# default config. Existing findings live in each module's detekt-baseline.xml; new findings
+# fail `./gradlew detekt`.
+#
+# Priorities for an SDK that runs inside customer apps:
+#   - potential-bugs, exceptions and coroutines rules stay on (crashes in the SDK crash the host app).
+#   - Pure style/size rules are relaxed so they do not block PRs.
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+build:
+  maxIssues: 0
+
+# ---- Correctness / robustness: keep strict -------------------------------------------------
+
+exceptions:
+  active: true
+  TooGenericExceptionCaught:
+    active: true
+  SwallowedException:
+    active: true
+  PrintStackTrace:
+    active: true
+  ThrowingExceptionsWithoutMessageOrCause:
+    active: true
+  InstanceOfCheckForException:
+    active: true
+
+potential-bugs:
+  active: true
+  UnsafeCallOnNullableType:
+    active: true
+  LateinitUsage:
+    active: false
+  CastNullableToNonNullableType:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  ExitOutsideMain:
+    active: true
+
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: false
+
+# ---- Style / size: relaxed ---------------------------------------------------------------
+
+complexity:
+  LongMethod:
+    threshold: 120
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+  LargeClass:
+    threshold: 1000
+  TooManyFunctions:
+    active: false
+  CyclomaticComplexMethod:
+    threshold: 25
+  NestedBlockDepth:
+    threshold: 6
+  ComplexCondition:
+    threshold: 6
+
+style:
+  MaxLineLength:
+    active: false
+  MagicNumber:
+    active: false
+  WildcardImport:
+    active: false
+  ReturnCount:
+    max: 5
+  ForbiddenComment:
+    active: false
+  UnusedPrivateMember:
+    active: true
+  UnusedPrivateProperty:
+    active: true
+  # Prevent java.util.Random in new code; use SecureRandom for anything identity/security related.
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'java.util.Random'
+        reason: 'Use java.security.SecureRandom (see docs/security-baseline.md).'
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    active: true
+  MatchingDeclarationName:
+    active: false
