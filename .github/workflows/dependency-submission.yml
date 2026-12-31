@@ -2,7 +2,7 @@ name: Dependency submission
 
 on:
   push:
-    branches: [master]
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
